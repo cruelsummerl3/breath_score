@@ -83,17 +83,3 @@ breath_score/
 | **4** | **시크릿창에서 Firebase 로그인 실패** | Firebase Authentication 승인 도메인 목록에 `github.io` 도메인 누락 | Firebase Console → `Authentication` → `Settings` → `Authorized domains`에 `본인아이디.github.io` 추가 |
 
 ---
-
-## 7. 회고
-
-### 배운 점
-> 단순 구현을 넘어 **사용자 관점의 데이터 가공과 안정적인 예외 처리**의 중요성을 체감했습니다.
-
-- **데이터 재가공의 힘:** 공공데이터 수치를 그대로 나열하는 대신 **‘숨 점수’**와 **활동 배지**라는 직관적 지표로 변환했을 때 서비스 전달력이 크게 높아진다는 것을 경험했습니다.
-- **풀 플로우 실습:** Flutter Web 단일 파일 구조로 빠르게 MVP를 완성하면서 **Firebase Auth → Cloud Firestore 실시간 스트림 → GitHub Pages 배포**까지 전체 개발 사이클을 익힐 수 있었습니다.
-- **방어적 설계:** 외부 API는 언제든 지연(`504`)되거나 브라우저 정책(CORS)에 막힐 수 있으므로, 폴백 데이터와 사용자 안내 배너 등 예외 처리 설계가 필수적임을 배웠습니다.
-
-### 개선하고 싶은 부분
--  **경량 프록시 서버 도입:** 브라우저 직접 호출의 CORS·504 제약을 근본적으로 해결하기 위해 Firebase Cloud Functions 또는 Cloudflare Workers 기반 프록시 서버 연동
-- **폰트 적용:** `둥근모(DungGeunMo)` 등 한글 웹폰트를 정식 적용해 디자인 완성도 강화
-- **숨결 일기 시각화:** Firestore에 누적된 일기·별점 기록을 날짜별·시간대별 그래프로 시각화하는 대시보드 기능 추가

@@ -1,1 +1,70 @@
-# breath_score
+# 숨스코어 (BreathScore)
+
+공공데이터포털의 **한국환경공단 에어코리아 대기오염정보**를 활용해 야외 활동 적합도를 **0~100점의 ‘숨 점수’**로 변환하고, 관심 지역 북마크와 나만의 숨결 일기를 기록하는 **Y2K 픽셀 스타일 Flutter 웹 애플리케이션**입니다.
+
+- **배포 URL:** `https://cruelsummerl3.github.io/breath_score/`
+- **개발 환경:** Flutter Web, Firebase (Authentication, Cloud Firestore), GitHub Pages
+
+---
+
+## 1. 프로젝트 주제
+
+### 선정 공공데이터 API
+- **출처:** 공공데이터포털 (`data.go.kr`)
+- **API 명:** 한국환경공단_에어코리아_대기오염정보 (`getCtprvnRltmMesureDnsty`)
+- **활용 데이터:** 시/도별 실시간 측정소 이름(`stationName`), 미세먼지(`pm10Value`), 초미세먼지(`pm25Value`), 통합대기환경지수(`khaiValue`)
+
+### 서비스 기획 의도
+단순히 `PM10`, `PM2.5` 수치를 표로 나열하는 기존 대기오염 조회 앱과 달리, 사용자가 **"지금 나가서 러닝·산책·환기를 해도 될까?"**를 1초 만에 직관적으로 판단할 수 있도록 기획했습니다.
+- 수치를 **숨 점수(0~100점)**로 가공해 점수별 활동 배지(`[RUN]`, `[WALK]`, `[MASK]`, `[HOME]`)를 제공합니다.
+  - 계산식: `SCORE = 100 - (PM2.5 * 1.1) - (PM10 * 0.3)`
+- 밝고 직관적인 **블루·옐로우·화이트 기반 Y2K 레트로 윈도우(픽셀 그리드)** UI로 차별화했습니다.
+
+---
+
+## 2. 기능 및 구성
+
+### 필수 기본 기능
+- **회원가입 및 로그인 (Firebase Authentication + Cloud Firestore)**
+  - 필수 입력 항목: **이메일 형식 ID**, **비밀번호(6자 이상)**, **이름**
+  - `FirebaseAuth.instance.authStateChanges()` 스트림으로 로그인 상태를 실시간 감지합니다.
+  - 회원가입 시 사용자 이름은 Auth `displayName` 및 Firestore `users/{uid}` 문서에 함께 저장됩니다.
+- **비로그인(시크릿창) 접근 지원**
+  - GitHub Pages 배포 환경 및 시크릿창에서도 정상 접속되며, 로그인 전 화면에서도 **앱 소개(`ABOUT_APP.TXT`)**를 열람할 수 있습니다.
+
+### 자율 선택 기능 (3종 모두 구현)
+1. **탐색 및 필터링 (`EXPLORE` 탭)**
+   - 시/도 드롭다운 필터(`서울`, `경기`, `부산`, `대구`, `인천`, `광주`, `대전`, `제주`)
+   - 측정소 키워드 실시간 검색
+   - `숨점수↓(공기 좋은 순)` / `가나다순` 정렬 전환
+2. **개인화 저장 (`BOOKMARK` 탭)**
+   - 자주 확인하는 측정소를 즐겨찾기에 추가/삭제하고 `users/{uid}/bookmarks` 컬렉션에 저장합니다.
+   - 하단 **BOOKMARK** 탭에서 내가 저장한 측정소만 모아볼 수 있습니다.
+3. **사용자 기록 (한줄 메모 & 별점)**
+   - 각 측정소별로 **별점(1~5점)**과 **한줄 숨결 일기**(예: `"오늘 한강 러닝 맑음!"`)를 작성·수정하고 `users/{uid}/notes` 컬렉션에 실시간 동기화합니다.
+
+### 화면 및 기술 구성
+| 구분 | 내용 |
+| --- | --- |
+| **AuthPage** | 이메일·비밀번호·이름 입력 로그인/회원가입 및 비로그인 앱 소개 진입 화면 |
+| **HomePage (EXPLORE)** | 시/도 필터, 측정소 검색, 숨 점수 정렬, 실시간 대기질 카드 리스트 |
+| **HomePage (BOOKMARK)** | Firebase에 저장된 즐겨찾기 측정소 및 작성된 메모 모아보기 |
+| **AboutView (ABOUT)** | 서비스 소개, 숨 점수 계산 공식, 점수별 추천 활동 기준 안내 |
+| **상태·백엔드** | Firebase Authentication, Cloud Firestore (`snapshots()` 실시간 반영) |
+| **UI 디자인** | `CustomPainter` 모눈 그리드 배경, 하드 드롭 섀도우, 레트로 윈도우 타이틀바 |
+
+---
+
+## 3. 폴더 구조
+
+빠른 구현과 유지보수의 단순화를 위해 단일 엔트리 구조로 구성했습니다.
+
+```text
+breath_score/
+├── lib/
+│   ├── main.dart              # 전체 UI, Y2K 테마, Auth/Firestore/API 로직
+│   └── firebase_options.dart  # FlutterFire CLI로 생성된 Firebase 설정
+├── web/
+│   └── index.html
+├── pubspec.yaml               # firebase_core, firebase_auth, cloud_firestore, http
+└── README.md
